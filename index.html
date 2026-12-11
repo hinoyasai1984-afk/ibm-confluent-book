@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>IBM Confluent 入門 ― 読書アプリ</title>
+<meta name="description" content="IBMが2026年3月に買収を完了したConfluentについて、営業の観点・技術の観点・公開事例、製造業向けユースケース設計をひとつのストーリーにまとめた、公開情報ベースの学習ノート。" />
+<meta name="theme-color" content="#3B5A8C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="IBM Confluent" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="topbar-leading">
+      <a class="icon-btn" href="https://hinoyasai1984-afk.github.io/bookshelf/" aria-label="本棚に戻る" title="本棚に戻る">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </a>
+      <button id="toc-open" class="icon-btn" aria-label="目次を開く" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="topbar-title">
+      <span class="chap-index" id="chap-index">1 / 17</span>
+      <span class="chap-title-mini" id="chap-title-mini">はじめに</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="share-link" class="icon-btn" aria-label="このページのリンクをコピー" title="このページのリンクをコピー">🔗</button>
+      <button id="font-btn" class="icon-btn font-btn" aria-label="文字サイズを変更">A</button>
+      <button id="theme-btn" class="icon-btn" aria-label="配色を切り替え">🌓</button>
+    </div>
+  </header>
+
+  <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <main class="reader" id="reader">
+
+    <!-- 0 -->
+    <section class="chapter" id="ch-0" data-title="はじめに ― 動いているデータの時代" data-years="Introduction" data-category="none">
+      <p class="eyebrow">Data in Motion — 講義ノート</p>
+      <h1 class="cover-title">IBM Confluent 入門<br>リアルタイムデータで企業のAIを動かす</h1>
+      <div class="stream" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="lede">2026年3月17日、IBMはデータストリーミングの会社Confluentの買収を完了しました。金額は約110億ドルです。Confluentは、Apache Kafkaを生み出したエンジニアたちが立ち上げた会社です。本書では、IBMがこの会社を買った理由、製品の中身、そして実際の企業でどう使われているかを、ひとつのストーリーとしてたどります。</p>
+
+      <p>本書は講義の台本として使えるように、3つの観点を色で分けています。各章の終わりには「講義で伝えたい一言」を置きました。時間が限られた講義では、この一言だけを拾っていけば話の筋がつながります。</p>
+
+      <div class="legend">
+        <div class="item"><span class="dot sales"></span><span><strong>営業の観点</strong> ― なぜ今なのか、お客様のどんな課題を解くのか、どう話を切り出すのか(第1・2・14章)</span></div>
+        <div class="item"><span class="dot tech"></span><span><strong>技術の観点</strong> ― Kafkaの基本、プラットフォームの構成、提供形態、AIエージェントとの関係、IBM製品とのつながり(第3〜7章)</span></div>
+        <div class="item"><span class="dot case"></span><span><strong>ユースケース</strong> ― 製造・金融・交通・小売の公開事例(第8〜11章)と、EAM・MESを組み合わせた製造業向けのユースケース設計(第12・13章)</span></div>
+      </div>
+
+      <h3>ストーリーの流れ</h3>
+      <ol class="body">
+        <li><strong>課題</strong>: 多くの企業でAIが本番に乗らない。原因はモデルではなく、データが遅く、分断され、信頼できないことにある。</li>
+        <li><strong>解決の考え方</strong>: データを「溜めてから運ぶ」のをやめて、「発生した瞬間に流す」。</li>
+        <li><strong>製品</strong>: その流れを作り、加工し、管理する基盤がConfluentである。</li>
+        <li><strong>IBMの価値</strong>: watsonx・IBM MQ・IBM Zとつなぐことで、基幹系の「今」をAIエージェントまで届けられる。</li>
+        <li><strong>証拠</strong>: BMW、Citizens Bank、JR東日本などの事例がある。</li>
+        <li><strong>製造業への提案</strong>: EAM(Maximo)とMESをつなぎ、停止時間を減らすユースケースから小さく始める。</li>
+      </ol>
+
+      <div class="note">
+        <strong>この本について</strong><br>
+        本書は、IBMとConfluentが外部に公開している情報(プレスリリース、製品ページ、公式ブログ、公開事例)と、第三者の公開記事をもとに個人が作成した学習・講義準備用のノートです。IBMの公式資料ではありません。製品名、機能の提供状況(GA・プレビュー等)、数値は<strong>2026年12月11日時点</strong>で確認した公開情報に基づきます。この分野は変化が速いため、講義やお客様への説明で使う前に、第15章の出典リンクで最新の状態を確認してください。事例の数値は各社・ベンダーの公表値で、第三者による検証を経たものではありません。
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="chapter" id="ch-1" data-title="IBMはなぜConfluentを買ったのか" data-years="Sales ― 2025.12 合意 / 2026.3.17 完了" data-category="sales">
+      <p class="years">SALES ― 買収の背景</p>
+      <h2>IBMはなぜConfluentを買ったのか</h2>
+      <p class="who">110億ドルの買い物は「Kafkaの会社」を買ったのではなく、「AIのためのデータ基盤」を買ったものです</p>
+
+      <div class="stats">
+        <div class="stat"><span class="num">約110億ドル</span><span class="lbl">企業価値ベースの買収額(1株31ドル、現金)</span></div>
+        <div class="stat"><span class="num">2026.3.17</span><span class="lbl">買収完了日(合意の発表は2025年12月)</span></div>
+        <div class="stat"><span class="num">6,500社超</span><span class="lbl">Confluentを使う企業の数</span></div>
+        <div class="stat"><span class="num">40%</span><span class="lbl">Fortune 500のうちConfluentを使う企業の割合</span></div>
+      </div>
+
+      <h3>Confluentとはどんな会社か</h3>
+      <p>Confluentは、Apache Kafka(アパッチ・カフカ)を生み出したエンジニアたちが設立した会社です。Kafkaは、システム間で大量のデータを「流れ」としてやり取りするためのオープンソースソフトウェアで、データストリーミングの事実上の標準になっています。Confluentは、このKafkaを企業が安心して使えるように、クラウドサービスや管理機能、データ加工(Apache Flink)、データガバナンスをまとめた「データストリーミングプラットフォーム」として提供してきました。CEOは共同創業者のジェイ・クレプス(Jay Kreps)です。</p>
+
+      <h3>IBMが語る買収の理由</h3>
+      <p>IBMのプレスリリースは、企業のAIが「実験から本番へ」移る段階にあると述べています。そこでの壁はモデルの性能ではなく、データです。多くの企業データはシステムごとに分断され、発生から何時間、何日も遅れて届きます。AIを本番で動かすには、きれいで、管理され、絶えず更新されるデータが、AIの速度で届く必要があります。IBMはConfluentを加えることで、AIモデル・AIエージェント・自動化ワークフローのすべてに、オンプレミスとハイブリッドクラウドをまたいでリアルタイムで信頼できるデータを届ける「スマートなデータプラットフォーム」を作ると説明しています。</p>
+
+      <blockquote>Together, IBM and Confluent give enterprises the foundation for a new operating model.<cite>― ロブ・トーマス(IBM Software担当SVP 兼 最高営業責任者)、買収完了のプレスリリース(2026年3月17日)</cite></blockquote>
+
+      <blockquote>With the acquisition of Confluent, IBM will provide the smart data platform for enterprise IT, purpose-built for AI.<cite>― アービンド・クリシュナ(IBM会長兼CEO)。Forresterのブログ(2026年3月25日)が引用した発言</cite></blockquote>
+
+      <h3>アナリストの見方</h3>
+      <p>Forresterは「IBMは110億ドルをKafkaではなく、リアルタイムAIに払った」と題したブログで、この買収を次のように評価しています。IBMが手に入れたのは単なるストリーミング製品ではなく、AIエージェントが動くための「リアルタイムの通信基盤」であり、AIエージェントが依存するリアルタイムデータ層を直接押さえたことになる、という見方です。ConfluentはForresterの「Streaming Data Platforms」評価(2025年第4四半期)でリーダーに位置づけられていました。</p>
+      <p>同じブログは、既存のConfluent利用者にとっての懸念も挙げています。今後の製品計画がwatsonx・Red Hat・IBM Zとの組み合わせに寄る可能性や、ライセンス条件の変化への警戒です。営業の場ではこの懸念を先回りして扱う必要があります(第14章)。</p>
+
+      <h3>IBMの中での位置づけ</h3>
+      <p>2026年12月時点のIBMの製品ページでは、製品名は「IBM Confluent」です。提供形態として「IBM Confluent Cloud」「IBM Confluent Platform」「IBM Confluent Private Cloud」「WarpStream」の4つが並んでいます。一方で、Confluent自身のWebサイトとブランドもそのまま運営が続いています。</p>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>IBMが買ったのは「Kafkaの会社」ではなく、AIエージェントに「今」のデータを届けるための基盤である。</p></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="chapter" id="ch-2" data-title="お客様の課題 ― AIが「昨日のデータ」で動いている" data-years="Sales ― 課題の言語化" data-category="sales">
+      <p class="years">SALES ― 課題の言語化</p>
+      <h2>お客様の課題 ― AIが「昨日のデータ」で動いている</h2>
+      <p class="who">製品の説明に入る前に、お客様が「そうそう、それが困っている」と言う状態を作ります</p>
+
+      <p>Confluentの価値は、製品の機能から説明すると伝わりにくくなります。まずお客様の現場で起きている「データの遅れ」と「データの分断」を言葉にするところから始めます。</p>
+
+      <h3>課題1 ― データが遅い(バッチの壁)</h3>
+      <p>多くの企業では、業務システムのデータを夜間のバッチ処理でまとめてデータウェアハウスに移し、翌朝の分析やレポートに使っています。この方法では、意思決定に使うデータは常に「昨日の状態」です。在庫、不正取引、設備の異常、顧客の行動など、数分の遅れが損失につながる業務では、この遅れがそのまま機会損失になります。</p>
+
+      <h3>課題2 ― データが分断されている(スパゲッティ連携)</h3>
+      <p>システムを増やすたびに、システム同士を1対1でつなぐ連携が増えていきます。N個のシステムを個別につなぐと、連携の数は最大でN×(N−1)/2本になります。連携が複雑になると、新しいサービスを作るたびに既存システムの改修が必要になり、変更に時間がかかります。JR東日本の事例(第10章)で語られている課題も、まさにこれでした。</p>
+
+      <h3>課題3 ― AIエージェントが古い情報で判断する</h3>
+      <p>生成AIやAIエージェントは、渡された情報(コンテキスト)をもとに判断します。その情報が古ければ、AIは自信を持って間違えます。IBM Think 2026で、IBMのスコット・ブロコウ氏(watsonx.data integration担当VP)は、ECサイトの例を挙げてこう説明しました。新鮮なデータを持たないAIエージェントは、問題を解決するどころか「むしろ問題を増幅させた」というのです。</p>
+      <blockquote>We've built the foundation: real-time signal in, trusted context out.<cite>― スコット・ブロコウ(IBM)、IBM Think 2026のデータ関連発表のまとめ記事より</cite></blockquote>
+
+      <h3>課題4 ― 自前のKafka運用が重い</h3>
+      <p>すでにオープンソースのKafkaを自社で運用している企業も多くあります。ただしKafkaの運用には専門知識が必要で、障害対応やバージョンアップ、容量の拡張が担当者の大きな負担になります。BMWやDKV Mobilityの事例(第8・10章)では、自前運用の負担と不安定さが、Confluentに切り替えた直接のきっかけでした。</p>
+
+      <div class="note">
+        <strong>課題を確かめる質問の例</strong>
+        <ul>
+          <li>意思決定に使っているデータは、発生からどれくらい遅れて届きますか?</li>
+          <li>新しいサービスを作るとき、既存システムとの連携の改修に何か月かかっていますか?</li>
+          <li>生成AIの試行は、本番に乗っていますか? 乗らない理由はどこにありますか?</li>
+          <li>社内でKafkaを運用していますか? その担当者は何人いて、どれくらいの時間を運用に使っていますか?</li>
+        </ul>
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>AIが本番に乗らない原因は、多くの場合モデルではなくデータの「遅さ」と「分断」にある。</p></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="chapter" id="ch-3" data-title="Kafkaとイベントストリーミングの基礎" data-years="Tech ― 基本概念" data-category="tech">
+      <p class="years">TECH ― 基本概念</p>
+      <h2>Kafkaとイベントストリーミングの基礎</h2>
+      <p class="who">Confluentの土台にあるApache Kafkaの考え方を、専門用語を最小限にして押さえます</p>
+
+      <h3>「イベント」とは何か</h3>
+      <p>イベントとは、「何かが起きた」という事実の記録です。「顧客Aが商品Bを購入した」「センサーCの温度が80℃を超えた」「口座Dから10万円が出金された」といった、時刻つきの出来事の一つひとつがイベントです。イベントストリーミングとは、こうしたイベントが発生した瞬間に、それを必要とするすべてのシステムへ流し続ける仕組みです。</p>
+
+      <h3>Kafkaの基本部品</h3>
+      <div class="flow">
+        <div class="node"><strong>プロデューサー(書き込む側)</strong>業務システム、センサー、Webアプリなど。イベントをKafkaに送る</div>
+        <div class="arrow"></div>
+        <div class="node hub"><strong>トピック(イベントの流れ)</strong>「注文」「在庫」「センサー値」のように種類ごとに分かれた、追記専用の記録。パーティションに分割して並列に処理し、複数のサーバー(ブローカー)に複製して保管する</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>コンシューマー(読み出す側)</strong>分析基盤、AI、別の業務システムなど。必要なトピックを、それぞれ自分のペースで読み出す</div>
+      </div>
+      <p>大事なのは、書き込む側と読み出す側が互いを知らなくてよいことです。新しい分析システムを追加したいときは、既存システムを改修せずに、トピックを読み出す側を1つ増やすだけで済みます。これが第2章の「スパゲッティ連携」をほどく仕組みです。</p>
+
+      <h3>Kafkaの3つの特徴</h3>
+      <ul class="body">
+        <li><strong>保存する</strong>: イベントは読み出しても消えず、設定した期間ログとして残ります。後から過去のイベントを「再生(リプレイ)」して、新しいシステムに読み込ませたり、障害から復旧したりできます。</li>
+        <li><strong>大量に処理する</strong>: パーティションに分割して並列処理するため、1日に数十億件規模のイベントを扱えます(BMWは1日10億件超、第8章)。</li>
+        <li><strong>止まらない</strong>: データを複数のサーバーに複製するので、一部のサーバーが止まってもデータは失われません。</li>
+      </ul>
+
+      <h3>メッセージキュー(IBM MQ)との違い</h3>
+      <p>IBMのお客様に説明するときは、IBM MQとの違いを必ず聞かれます。両者は競合ではなく、役割が違います。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>観点</th><th>IBM MQ(メッセージキュー)</th><th>Kafka / Confluent(イベントストリーミング)</th></tr></thead>
+        <tbody>
+          <tr><td>得意なこと</td><td>1件1件の確実な受け渡し(送金指示、受注など)</td><td>大量のイベントの配信と蓄積、複数システムへの同時配信</td></tr>
+          <tr><td>読んだ後</td><td>受け取ったメッセージはキューから消える</td><td>イベントはログとして残り、何度でも読み直せる</td></tr>
+          <tr><td>受け手</td><td>基本は決まった受け手</td><td>何個でも、後から追加できる</td></tr>
+          <tr><td>典型的な用途</td><td>基幹系のトランザクション連携</td><td>分析基盤への配信、IoT、イベント駆動のアプリ、AIへのデータ供給</td></tr>
+        </tbody>
+      </table></div>
+      <p>IBMの買収発表でも、IBM MQは「トランザクションのメッセージング」、Confluentは「大規模なイベントストリーミング」と役割を分けて説明しています。両方をつなげば、基幹系の確実なトランザクションを、そのまま分析やAIにも流せます(第7章)。</p>
+
+      <h3>Apache Flink ― 流れながら加工する</h3>
+      <p>Kafkaがデータを「運ぶ」仕組みだとすれば、Apache Flink(フリンク)はデータを「流れながら加工する」仕組みです。複数のトピックを結合する、5分ごとに集計する、異常な値を見つけるといった処理を、データが届いた瞬間に行えます。IBMのThink 2026の記事も、Confluentのデータストリーミングプラットフォームは「KafkaとFlinkの技術の上に作られている」と説明しています。</p>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>Kafkaは「出来事の記録」を、書き手と読み手を切り離して流し続ける仕組み。だからシステムを足しても連携がからまない。</p></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="chapter" id="ch-4" data-title="データストリーミングプラットフォームの5つの柱" data-years="Tech ― Stream / Connect / Process / Govern / Query" data-category="tech">
+      <p class="years">TECH ― 製品の全体像</p>
+      <h2>データストリーミングプラットフォームの5つの柱</h2>
+      <p class="who">「Kafkaのマネージドサービス」ではなく、流す・つなぐ・加工する・管理する・問い合わせるをまとめた製品として説明します</p>
+
+      <p>IBMの製品ページは、IBM Confluentを「ハイブリッド環境をまたいで、リアルタイムデータをストリーム・接続・処理・管理・提供する」ものと説明しています。製品の柱は次の5つです。Confluentはこの全体を「Streamhouse(ストリームハウス)」と呼び、「業務データを変化したそばから取り込み、加工し、管理し続けるデータアーキテクチャ」と定義しています。</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>柱</th><th>中身</th><th>お客様にとっての意味</th></tr></thead>
+        <tbody>
+          <tr><td>Stream(流す)</td><td>Kafkaのエンジン。Confluent Cloudではクラウド用に作り直した「Kora」エンジンが自動で拡張する</td><td>運用せずに大量のイベントを止めずに流せる</td></tr>
+          <tr><td>Connect(つなぐ)</td><td>構築済みのコネクタ(IBMの製品ページでは150種類)。データベース、SaaS、クラウドストレージ、IBM MQなど</td><td>連携のためのプログラムを書かずに済む</td></tr>
+          <tr><td>Process(加工する)</td><td>Apache Flink。Confluent Cloudではサーバーレスで、SQL・Python・Javaで書ける</td><td>流れているうちに結合・集計・異常検知ができる</td></tr>
+          <tr><td>Govern(管理する)</td><td>Stream Governance。スキーマレジストリ、データ契約、データカタログ、データの来歴(リネージ)</td><td>どのデータが、どこから来て、誰が使っているかがわかる</td></tr>
+          <tr><td>Query(問い合わせる)</td><td>Tableflow(ストリームをIceberg/Delta Lakeの表として公開)、Lightning Tables(低遅延の参照用テーブル)</td><td>分析ツールやAIから、表としてそのまま使える</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>「シフトレフト」という考え方</h3>
+      <p>Confluentが強く打ち出しているのが「シフトレフト(Shift Left)」です。Confluentはこれを「データの加工とガバナンスを、データが生まれる場所の近くで行うアプローチ」と定義しています。従来は、生データをまずデータレイクやデータウェアハウスに貯め、そこで分析チームがそれぞれ加工していました。シフトレフトでは、流れている段階で一度だけきれいに加工し、品質を保証した「データ製品」として配信します。下流の分析、アプリ、AIは、同じデータ製品を使い回せます。</p>
+      <p>Confluentは、この方法でデータ品質の問題を最大60%、計算コストを30%減らせるとしています(ベンダーの公表値)。</p>
+
+      <h3>Tableflow ― ストリームとデータレイクをつなぐ</h3>
+      <p>Tableflowは、Kafkaのトピックを、Apache IcebergやDelta Lakeといったオープンな表形式に自動で変換する機能です。一般提供(GA)済みで、AWS Glue、Snowflake Open Catalog、Databricks Unity Catalogといったカタログとつながります。2026年第4四半期のアップデートでは、Google CloudとBigQueryにも対応しました。データをいちいちETLで運ばなくても、分析基盤から最新のストリームを表として読めるのが利点です。IBMはwatsonx.dataとTableflowを組み合わせ、リアルタイムのストリームを分析やBIにすぐ使えるようにすると説明しています。</p>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>Confluentは「流す」だけの製品ではない。つなぐ・加工する・管理する・表として渡すまでを一つの基盤で行う。</p></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="chapter" id="ch-5" data-title="4つの提供形態と選び方" data-years="Tech ― Cloud / Platform / Private Cloud / WarpStream" data-category="tech">
+      <p class="years">TECH ― 提供形態</p>
+      <h2>4つの提供形態と選び方</h2>
+      <p class="who">「どこで動かしたいか」と「誰が運用するか」で選びます</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>形態</th><th>どこで動くか</th><th>誰が運用するか</th><th>向いているお客様</th></tr></thead>
+        <tbody>
+          <tr><td>IBM Confluent Cloud</td><td>AWS・Microsoft Azure・Google Cloud上のフルマネージドサービス</td><td>Confluent</td><td>運用負荷をなくしたい。クラウド中心で、すぐ始めたい</td></tr>
+          <tr><td>IBM Confluent Platform</td><td>お客様のデータセンターやクラウド上(自己管理)</td><td>お客様</td><td>オンプレミスに置く必要がある。既存のKafkaを強化したい</td></tr>
+          <tr><td>IBM Confluent Private Cloud</td><td>お客様のインフラ(Kubernetesが前提)</td><td>お客様(クラウドに近い運用性で)</td><td>社内の複数チームにKafkaを「社内クラウド」として提供したい</td></tr>
+          <tr><td>WarpStream</td><td>お客様のクラウドアカウント内(BYOC: Bring Your Own Cloud)</td><td>管理機能はベンダー側、データはお客様側</td><td>データを自社のクラウドアカウントから出したくない。ログなどの大容量データを安く流したい</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Confluent Cloudのクラスターの種類</h3>
+      <p>フルマネージドのConfluent Cloudでは、用途に応じてクラスターの種類を選びます。本番環境のマルチゾーン構成には99.99%の稼働率SLAがあります。</p>
+      <ul class="body">
+        <li><strong>Basic / Standard</strong>: 小さく始めるための入門向け。Standardは保存期間の上限がなく、監査ログが使えます。</li>
+        <li><strong>Enterprise</strong>: プライベートネットワーク接続と、毎秒GB級までの自動拡張に対応します。</li>
+        <li><strong>Freight</strong>: ログ収集、可観測性、AI/機械学習へのデータ取り込みなど、遅延よりコストを優先する大容量用途向けです。Confluentはスループット費用を最大90%抑えられるとしています。</li>
+        <li><strong>Dedicated</strong>: お客様専用のクラスターです。</li>
+      </ul>
+
+      <h3>Private Cloudのポイント</h3>
+      <p>Confluent Private Cloudは一般提供(GA)済みです。認証・認可・暗号化を一か所で受け持つ「Confluent Private Cloud Gateway」と、複数のクラスターをまとめて監視・管理する「Unified Stream Manager」を備えています。2026年第4四半期のアップデートでは、1つの物理クラスターの中で、互いに分離された論理クラスターを複数動かすマルチテナント機能が加わりました。大企業の情報システム部門が、社内の各事業部にKafkaをサービスとして提供する使い方を想定しています。</p>
+
+      <div class="note">
+        <strong>選び方の目安</strong>
+        <ol>
+          <li>データを社外のクラウドサービスに置けるか? 置けるなら、まずConfluent Cloudを検討する。</li>
+          <li>置けないが自社のクラウドアカウント内ならよい → WarpStream。</li>
+          <li>オンプレミスが必須 → Confluent Platform。社内向けにサービス化したいならPrivate Cloud。</li>
+          <li>いずれもIBMの製品ページでは「IBM Confluent」の提供形態として並んでいる。</li>
+        </ol>
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>クラウドでも、オンプレミスでも、自社クラウドの中でも同じKafkaが動く。ハイブリッドを前提にしたIBMの戦略と相性がよい。</p></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="chapter" id="ch-6" data-title="Confluent Intelligence ― AIエージェントに「今」を渡す" data-years="Tech ― Real-Time Context Engine / Streaming Agents / MCP" data-category="tech">
+      <p class="years">TECH ― AIとの接点</p>
+      <h2>Confluent Intelligence ― AIエージェントに「今」を渡す</h2>
+      <p class="who">買収の本当の狙いがここにあります</p>
+
+      <p>Confluent Intelligenceは、リアルタイムの文脈を持った、信頼できるAIシステムを作るための、Confluent上のフルマネージドサービスです。KafkaとFlinkの上に作られていて、主な部品は次のとおりです(提供状況は2026年12月11日時点の公開情報)。</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>機能</th><th>何をするか</th><th>提供状況</th></tr></thead>
+        <tbody>
+          <tr><td>Real-Time Context Engine</td><td>ストリームで加工した最新のデータを、AIエージェントやアプリに低遅延で渡す。MCP(Model Context Protocol)で接続でき、認証・ロールベースのアクセス制御・監査ログを備える</td><td><span class="badge">GA</span> 2025年10月に早期提供、2026年に一般提供</td></tr>
+          <tr><td>Streaming Agents</td><td>FlinkとKafkaの上で動く、イベント駆動型のAIエージェント。イベントを観察し、推論し、行動する</td><td><span class="badge">GA</span> 2026年第2四半期(管理画面のAgent Management Consoleも同時にGA)</td></tr>
+          <tr><td>マネージドMCPサーバー</td><td>AIアシスタントがConfluentのデータや機能にMCPでアクセスするためのサーバー</td><td><span class="badge">GA</span></td></tr>
+          <tr><td>Managed Model Inference</td><td>Amazon Bedrock、Vertex AI、Azure OpenAIのLLMや埋め込みモデルを、ストリーム処理の中から呼び出す</td><td><span class="badge">GA</span> 2026年第4四半期</td></tr>
+          <tr><td>組み込みのML関数</td><td>多変量の異常検知、個人情報の検出と秘匿化、感情分析など</td><td><span class="badge">Preview / EA</span> 機能ごとに異なる</td></tr>
+          <tr><td>オンプレミスのAI(Platform上のFlink)</td><td>IBM Granite Time Seriesモデル(TTM-R3、FlowState、PatchTST-FM)を同梱し、オンプレミスで時系列の予測や異常検知を行う</td><td><span class="badge">Open Preview</span> 2026年第4四半期</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>なぜAIエージェントにストリーミングが必要なのか</h3>
+      <p>AIエージェントが正しく判断するには、「今、何が起きているか」を知る必要があります。たとえば顧客対応のエージェントなら、その顧客が5分前に何を注文し、どの配送が遅れているかを知らなければ、的外れな回答をしてしまいます。従来のRAG(検索拡張生成)は、あらかじめ貯めた文書やデータベースを検索する方式なので、更新の遅れがそのまま回答の古さになります。</p>
+      <p>Real-Time Context Engineは、ストリームの中で加工した最新の状態を、エージェントがMCPで直接取りに行ける形で用意します。Streaming Agentsはさらに一歩進めて、イベントが起きたこと自体をきっかけにエージェントを動かします。人間が質問するのを待たずに、「在庫が閾値を下回った」「不審な取引が続いた」というイベントに反応して動くエージェントです。</p>
+
+      <h3>IBM製品と組み合わせた姿</h3>
+      <p>IBM Think 2026(2026年5月)では、IBMがwatsonx.dataの新機能(Context、OpenRAG、OpenSearch)と、ConfluentのReal-Time Context Engineを組み合わせた「リアルタイムのコンテキスト層」を発表しました。構造化データも非構造化データも含めて、分散した企業データを見つけ、検索し、リアルタイムの状態と合わせてエージェントに渡すという構想です。</p>
+      <p>Forresterは、Confluentを流れるイベントがwatsonx上のエージェントを起動し、エージェントがMCPのツールを呼び出し、全体をwatsonx OrchestrateやwebMethods、API Connectで制御・統制するという構成を、今後ありうる姿として描いています(これはForrester独自の見立てで、IBMの製品発表ではありません)。</p>
+
+      <div class="note">
+        <strong>製造業向けの話題のヒント(アイデア)</strong><br>
+        組み込みのML関数の異常検知や、オンプレミスで動くIBM Granite Time Seriesモデルは、設備センサーのデータを流れながら監視する用途と相性がよい機能です。ただし、これらは2026年12月時点でプレビュー段階の機能です。お客様に紹介する場合は、提供状況を確認したうえで「今後の方向性」として扱うのが安全です。
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>RAGが「貯めたものを探す」なら、ストリーミングは「今起きていることを渡す」。エージェントの判断の鮮度を決めるのはデータの流れである。</p></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="chapter" id="ch-7" data-title="IBMポートフォリオとのつながり" data-years="Tech ― watsonx.data / MQ / webMethods / IBM Z" data-category="tech">
+      <p class="years">TECH ― IBM製品との統合</p>
+      <h2>IBMポートフォリオとのつながり</h2>
+      <p class="who">IBMから提案する意味は、既存のIBM資産とつながることにあります</p>
+
+      <p>IBMは買収完了と同時に、4つの製品との統合を発表しました。IBMの製品ページでは、IBM Confluentの連携先として「IBM watsonx.data」「IBM Integration(IBM MQ、API、B2B/EDI、iPaaS)」「IBM Z」が並んでいます。</p>
+
+      <div class="flow">
+        <div class="node"><strong>IBM Z(メインフレーム)</strong>取引が発生したその場でイベントをとらえ、リアルタイムに流す</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>IBM MQ / webMethods Hybrid Integration</strong>基幹系の確実なメッセージングと、API・業務連携</div>
+        <div class="arrow"></div>
+        <div class="node hub"><strong>IBM Confluent</strong>大規模なイベントストリーミング。加工・管理して配信する</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>IBM watsonx.data</strong>最新のデータを、来歴・ポリシー・品質管理つきで分析とAIに渡す</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>AIモデル・AIエージェント・自動化ワークフロー</strong>リアルタイムのデータで判断し、行動する</div>
+      </div>
+
+      <h3>1. watsonx.data ― AIのための最新データ</h3>
+      <p>Confluentが業務イベントを直接watsonx.dataに流すことで、AIモデルやエージェント、ワークフローが、来歴(リネージ)・ポリシー適用・品質管理つきで、常に更新されたデータの上で動けるようになります。Tableflowで、ストリームをIceberg形式の表としてそのまま分析に使える点も組み合わせのポイントです。</p>
+
+      <h3>2. IBM MQ と webMethods ― イベント駆動の自動化</h3>
+      <p>IBMは、MQ(トランザクションのメッセージング)とwebMethods(連携とオーケストレーション)が、企業のイベント駆動型自動化の土台だと位置づけています。そこにConfluentの大規模ストリーミングを加えることで、アプリケーション、API、AIエージェントが、業務イベントをリアルタイムに感知して動けるようになると説明しています。技術的には、MQとKafkaをつなぐコネクタ(Source/Sink)が以前から提供されています。</p>
+
+      <h3>3. IBM Z ― メインフレームのデータをAIの時代へ</h3>
+      <p>多くの金融機関や大企業では、最も重要な取引データがメインフレーム上にあります。IBMは、取引の発生源でリアルタイムのイベントをとらえ、分析・自動化・AIに流せるようにすると発表しました。具体的な部品として、IBM Z向けのKafka SDK、IBM Z Digital Integration Hub(アプリケーションのイベント)、IBM Data Gate(データの変更)が挙げられています。</p>
+
+      <h3>4. IBM Event Streams のお客様への影響</h3>
+      <p>IBMには以前から、Kafkaをベースにした「IBM Event Streams」と、Flinkをベースにした「Event Processing」という製品がありました。IBMの公式ドキュメントには現在、この2製品は非推奨(deprecated)となり機能強化は行わないこと、サポートとセキュリティ修正は公表済みのサポートライフサイクルに沿って続けること、今後KafkaとFlinkを使うイベント駆動のソリューションはIBM Confluentから提供することが明記されています。あわせて「Event StreamsからConfluent Platformへの移行」の手順も公開されています。一方、Event Endpoint Managementは引き続き提供・強化されます。</p>
+      <div class="note">
+        <strong>営業上の注意</strong><br>
+        既存のEvent Streamsのお客様には、移行の時期と方法の相談が必ず発生します。たとえばMQ Sourceコネクタの移行では、Confluent製のコネクタ(設定項目名が変わり、Confluent Platformのサブスクリプションが必要)を使うか、Event Streamsと同じオープンソースのコネクタを使い続けるか(この場合のサポートはIBMのみで、Confluent Platformとの組み合わせ部分は対象外)の選択肢があります。個別の判断は最新の公式ドキュメントと社内の窓口で確認してください。
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>メインフレームの取引も、MQのメッセージも、Confluentを通せばwatsonxのAIまで「今」のまま届く。これはIBMにしか描けない絵である。</p></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="chapter" id="ch-8" data-title="事例① 製造 ― BMW Group・Michelin" data-years="Case ― Manufacturing" data-category="case">
+      <p class="years">CASE ― 製造業</p>
+      <h2>事例① 製造 ― BMW Group・Michelin</h2>
+      <p class="who">工場とサプライチェーンの「今」を全社で共有する</p>
+
+      <h3>BMW Group ― 30を超える工場のデータを一つのハブに</h3>
+      <div class="stats">
+        <div class="stat"><span class="num">10億件超</span><span class="lbl">1日あたりに流れるイベント</span></div>
+        <div class="stat"><span class="num">30超</span><span class="lbl">データをつなぐ製造拠点</span></div>
+        <div class="stat"><span class="num">数十</span><span class="lbl">クラスター</span></div>
+        <div class="stat"><span class="num">数百</span><span class="lbl">接続しているアプリケーション</span></div>
+      </div>
+      <p><strong>課題</strong>: BMW Groupは、製造工場と世界の販売網のデータを、全社でリアルタイムに使える状態にする必要がありました。以前はオープンソースのKafkaをRed Hat OpenShift上で自社運用していましたが、費用がかかり、24時間365日の世界規模の運用には信頼性が足りず、社内に少数しかいないKafkaの専門家に保守を頼る状態でした。</p>
+      <p><strong>解決</strong>: 自社運用のKafkaをConfluent Cloudに切り替え、Confluent Cloudを中央のハブとして、工場のセンサーデータを流し、Microsoft Azureのサービスとつなぎました。ストリーミングでのデータ加工(ETL)、無期限のデータ保存を使った再生、SAPやOPC UA(工場設備の通信規格)との連携を組み合わせています。</p>
+      <p><strong>結果</strong>: 手作業でのインフラの準備や管理がなくなり、24時間365日の専門サポートを受けられるようになりました。</p>
+
+      <h3>Michelin ― 170か国のサプライチェーンの在庫をリアルタイムに</h3>
+      <div class="stats">
+        <div class="stat"><span class="num">170か国</span><span class="lbl">在庫情報をつなぐサプライチェーンの範囲</span></div>
+        <div class="stat"><span class="num">35%</span><span class="lbl">コスト削減(IBM・Confluentの発表文に記載)</span></div>
+      </div>
+      <p>タイヤメーカーのMichelinは、サプライチェーン全体の在庫データをリアルタイムに把握して、供給の滞りをなくすことを目指しました。クラウドネイティブなマイクロサービスへの移行にあたり、新しいイベント駆動型アーキテクチャの中核にKafkaを選び、Confluentと組んでいます。この事例は、IBMの買収完了のプレスリリースでも代表例として紹介されています。</p>
+
+      <div class="note">
+        <strong>製造業のお客様への語り方</strong><br>
+        製造業では「止まらないこと」が何より重視されます。BMWの事例は、オープンソースを自前で運用する負担と不安定さから、マネージドサービスに移って安定させたという話として語ると伝わりやすくなります。工場の設備データ(OPC UA)と基幹系(SAP)を同じ流れに乗せている点も、IT部門と生産技術部門の両方に響くポイントです。
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>BMWは1日10億件超のイベントを、30を超える工場から一つのハブに集めている。製造業のリアルタイム化は、もう実績のある話である。</p></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="chapter" id="ch-9" data-title="事例② 金融 ― Citizens Bank・Nationwide" data-years="Case ― Financial Services" data-category="case">
+      <p class="years">CASE ― 金融</p>
+      <h2>事例② 金融 ― Citizens Bank・Nationwide</h2>
+      <p class="who">メインフレームのバッチから、リアルタイムの不正検知と顧客体験へ</p>
+
+      <h3>Citizens Bank ― レガシーをつないで不正検知の誤検知を減らす</h3>
+      <div class="stats">
+        <div class="stat"><span class="num">15%減</span><span class="lbl">不正検知の誤検知</span></div>
+        <div class="stat"><span class="num">約120万ドル</span><span class="lbl">誤検知の削減による年間の節約</span></div>
+        <div class="stat"><span class="num">30%減</span><span class="lbl">ITコスト</span></div>
+        <div class="stat"><span class="num">50%向上</span><span class="lbl">データ処理の速度</span></div>
+      </div>
+      <p><strong>課題</strong>: 資産2,150億ドル超の米国の銀行Citizens Bankでは、データ量が増え、リアルタイムのサービスへの要求が高まる一方で、既存のシステムはバッチ処理を前提に作られていました。</p>
+      <p><strong>解決</strong>: Confluent Cloudを使い、複数のメインフレームのレガシーシステムをクラウド経由でつなぐイベント駆動型アーキテクチャを作りました。金融取引、顧客データ、業務分析のデータをリアルタイムに流し、AIや機械学習とも組み合わせています。</p>
+      <p><strong>結果</strong>: 上の数値に加えて、顧客エンゲージメントが20%向上し、ローンの処理時間が40%短くなったと公表されています。</p>
+
+      <h3>Nationwide Building Society ― 個別化と障害の早期発見</h3>
+      <p>英国の住宅金融組合Nationwide Building Societyは、IBM Think 2026で、リアルタイムデータを顧客ごとの個別化と、ATMやモバイルアプリの障害を早く見つける可観測性(オブザーバビリティ)の両方に使っていることを紹介しました。</p>
+
+      <div class="note">
+        <strong>金融機関のお客様への語り方</strong><br>
+        金融機関の多くは、取引の中心にメインフレームとMQを持っています。Citizens Bankの事例は「メインフレームを捨てずに、そのデータをリアルタイムに活かした」話として語れます。これは第7章のIBM ZとMQの統合の話と直接つながります。
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>メインフレームを置き換えなくても、そのデータをリアルタイムに流せば、不正検知も顧客体験も変えられる。</p></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="chapter" id="ch-10" data-title="事例③ 交通・モビリティ ― JR東日本・DKV Mobility" data-years="Case ― Transportation" data-category="case">
+      <p class="years">CASE ― 交通・モビリティ</p>
+      <h2>事例③ 交通・モビリティ ― JR東日本・DKV Mobility</h2>
+      <p class="who">国内の大型事例と、自前運用からの移行の事例</p>
+
+      <h3>JR東日本 ― Suicaを進化させるデータ連携の基盤に</h3>
+      <p>2026年7月30日、Confluent Japanは、東日本旅客鉄道(JR東日本)がSuicaの将来構想「Beyond the Border」の実現に向けて、全社のデジタルサービス基盤のデータ連携にConfluentを採用したと発表しました。日本のお客様に紹介しやすい、国内の代表的な事例です。</p>
+      <p><strong>課題</strong>: サービスごとに個別にシステムを作ってきたため、顧客体験が分断されていました。長年の改修でシステムが大きく複雑になり、リアルタイムのデータ連携にも限界がありました。</p>
+      <p><strong>解決の方針</strong>: データがリアルタイムに行き交うイベント駆動型アーキテクチャに移行します。選定の理由として、フルマネージドで運用負荷を大きく下げられること、多様なシステムをつなぐ豊富なコネクタ、安全な閉域網接続への対応が挙げられています。</p>
+      <p><strong>計画している用途</strong>: Suicaや鉄道の利用データにもとづくリアルタイムの顧客コミュニケーション、JRE POINTの負荷軽減、会員情報や規約同意情報の高速な同期、リアルタイムの分析基盤です。採用発表の段階のため、効果の数値はまだ公表されていません。</p>
+
+      <h3>DKV Mobility ― 自前運用のKafkaからの移行</h3>
+      <div class="stats">
+        <div class="stat"><span class="num">ゼロ</span><span class="lbl">約6か月のAzure移行中のダウンタイム</span></div>
+        <div class="stat"><span class="num">1日→数分</span><span class="lbl">開発チームのクラスター・トピック払い出しの待ち時間</span></div>
+        <div class="stat"><span class="num">月1回→週数回</span><span class="lbl">製品のデプロイ頻度</span></div>
+        <div class="stat"><span class="num">3→8チーム</span><span class="lbl">基盤チームが支える開発チームの数</span></div>
+      </div>
+      <p>欧州でフリートカード(燃料・EV充電の決済カード)などを提供するDKV Mobilityは、バッチ処理のせいで燃料価格のデータが古く、取引データのポータルへの反映に最大3週間かかることもありました。OpenShiftとStrimziで自前運用していたKafkaは不安定で障害が繰り返し、基盤チームは時間の約10%(週8時間ほど)をKafkaの管理に費やしていました。2019年にConfluent Cloudを採用し、その後プライベートクラウドからMicrosoft Azureへの移行を停止時間ゼロで終えています。</p>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>JR東日本はSuicaの将来構想の土台にConfluentを選んだ。日本でも、全社のデータ連携基盤として採用される段階に来ている。</p></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="chapter" id="ch-11" data-title="事例④ 小売・顧客体験 ― Marriott・L'Oréal・Ticketmaster" data-years="Case ― Retail / Hospitality" data-category="case">
+      <p class="years">CASE ― 小売・顧客体験</p>
+      <h2>事例④ 小売・顧客体験 ― Marriott・L'Oréal・Ticketmaster</h2>
+      <p class="who">顧客の「今」に合わせて売る</p>
+
+      <h3>Marriott ― 顧客データの統合で個別化とロイヤルティを強化</h3>
+      <p>IBM Think 2026で、ConfluentのCEOジェイ・クレプスは、ホテルチェーンのMarriottが顧客データを統合し、個別化とロイヤルティプログラムに活かしている例を紹介しました。クレプスによれば、この取り組みは2億5,000万ドルを超える売上につながったとされます(講演での発言で、第三者による検証値ではありません)。</p>
+
+      <h3>L'Oréal ― 商品と在庫のリアルタイム更新</h3>
+      <p>化粧品のL'Oréalは、商品情報と在庫をリアルタイムに更新するためにConfluentを使っています。IBMの買収完了のプレスリリースで代表的な利用企業として挙げられています。</p>
+
+      <h3>Ticketmaster ― 数百のシステムをまたぐチケット在庫</h3>
+      <p>チケット販売のTicketmasterは、チケットの在庫、販売、顧客の行動を、数百のシステムをまたいでリアルタイムに扱っています。人気公演の発売開始のように、短時間に需要が集中する場面で、在庫の状態を正確に保つことが求められる業務です。この事例も、買収完了のプレスリリースで紹介されています。</p>
+
+      <h3>事例に共通するパターン</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>パターン</th><th>代表事例</th><th>キーワード</th></tr></thead>
+        <tbody>
+          <tr><td>在庫・供給の見える化</td><td>Michelin、L'Oréal、Ticketmaster</td><td>リアルタイム在庫、サプライチェーン</td></tr>
+          <tr><td>IoT・現場データの統合</td><td>BMW Group</td><td>工場、センサー、OPC UA</td></tr>
+          <tr><td>不正検知・リスク</td><td>Citizens Bank</td><td>誤検知の削減、メインフレーム連携</td></tr>
+          <tr><td>顧客体験の個別化</td><td>Marriott、Nationwide、JR東日本</td><td>ロイヤルティ、個別化</td></tr>
+          <tr><td>自前Kafkaからの移行</td><td>BMW Group、DKV Mobility</td><td>運用負荷、安定性</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>業種は違っても、事例は「在庫」「現場」「不正」「顧客」「自前運用からの移行」の5つの型に収まる。お客様の業種に近い型から話す。</p></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="chapter" id="ch-12" data-title="製造業向けユースケース設計 ― EAM×MES×Confluent" data-years="Use case ― 設備保全と製造実行をつなぐ" data-category="case">
+      <p class="years">USE CASE ― 製造業向けの設計</p>
+      <h2>製造業向けユースケース設計 ― EAM×MES×Confluent</h2>
+      <p class="who">保全管理システム(EAM)・製造実行システム(MES)・MRO在庫を、Confluentでつなぐ6つのユースケース</p>
+
+      <p>第8章の事例は、工場のデータを全社で使えるようにする大きな取り組みでした。この章では、製造業のお客様に提案しやすい、もっと小さく始められて効果の見えやすい使い方を設計します。題材は、設備の保全を管理するEAM(Enterprise Asset Management。IBMではMaximo)と、生産の実行を管理する製造実行システムのMES(Manufacturing Execution System)です。この2つは同じ設備を別々の立場から見ているのに、多くの工場ではデータがつながっていません。</p>
+
+      <div class="note">
+        <strong>この章の位置づけ</strong><br>
+        ここで示すユースケースは、公開されている製品仕様と一般的な工場の業務をもとに組み立てた<strong>提案用の設計案</strong>です。特定のお客様の導入実績ではありません。効果の大きさはお客様の設備・業務によって変わるため、数値は第13章の方法でお客様ごとに見積もります。
+      </div>
+
+      <h3>まず押さえる3つの事実</h3>
+      <ul class="body">
+        <li><strong>Maximo ManageはKafkaとつながる</strong>: Maximo Manageの連携フレームワークは、メッセージキューとしてJMSとKafkaに対応しています。Kafkaを使う場合、外部システムへの発行チャネル(outbound)と、外部からのエンタープライズサービス(inbound)のメッセージを、順次処理と連続処理の両方でやり取りできます。IBMのドキュメントは「Kafka 2.8.x のクライアントライブラリと互換性のあるKafkaプロバイダーなら選べる」としています。</li>
+        <li><strong>ただしManageはKafkaを「キュー」として使う</strong>: 同じドキュメントによると、連携フレームワークはKafkaのトピックをメッセージキューとして使い、Kafkaのストリーミングの機能は使いません。センサーの生データをそのままManageに流すのではなく、Confluent側(Flink)で加工・集約して、作業指示や計測値のような「業務のイベント」だけをManageに渡す役割分担が合います。</li>
+        <li><strong>現場のデータはMQTTやヒストリアンから入れる</strong>: Confluent Cloudには、MQTTブローカーのトピックを購読してKafkaに流す、フルマネージドの「MQTT Source」コネクタがあります。Confluentの予知保全のリファレンスでも、時系列データをヒストリアン(プロセスデータの蓄積システム)から、またはMQTTから直接流す構成が示されています。</li>
+      </ul>
+
+      <h3>全体の構成</h3>
+      <div class="flow">
+        <div class="node"><strong>現場(OT)</strong>PLC・センサー・SCADA・ヒストリアン。MQTTやゲートウェイ経由でデータを出す</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>MES</strong>生産実績、設備の稼働・停止とその理由、生産数、品質検査の結果、生産計画</div>
+        <div class="arrow"></div>
+        <div class="node hub"><strong>IBM Confluent</strong>コネクタで取り込み、Flinkで異常判定・重複除去・集計・結合。トピックとして各システムに配る</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>Maximo(EAM)</strong>サービス要求・作業指示の起票、メーター値の更新、保全計画、MRO在庫(予備品・消耗品)。作業指示の状態や在庫の増減をKafkaへ発行する</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>ERP・購買・サプライヤー</strong>予備品の発注、入荷、支払い。発注や入荷の状態をイベントとして返す</div>
+        <div class="arrow"></div>
+        <div class="node"><strong>watsonx.data / 分析・AI</strong>TableflowでIceberg形式の表になったデータを、ETLなしで分析やAIに使う</div>
+      </div>
+
+      <h3>ユースケース1 ― 設備アラームから作業指示を自動で起票する</h3>
+      <p><strong>今の状態</strong>: 設備のアラームは現場の画面に出るだけで、保全担当が気づいてからMaximoに手で入力しています。気づくまでの時間と入力の手間がかかり、同じアラームが何十回も出ると、どれが本当の異常か分からなくなります。</p>
+      <p><strong>つなぎ方</strong>: アラームと計測値をMQTT経由でConfluentに取り込みます。Flinkで「温度が5分間続けて閾値を超えた」のような条件を判定し、同じ設備の同じアラームは一定時間1件にまとめます。条件を満たしたものだけをトピックに書き、Maximoのエンタープライズサービスがそれを受けてサービス要求や作業指示を作ります。</p>
+      <p><strong>効果の出どころ</strong>: 異常の発生から作業指示までの時間の短縮、入力の手間の削減、アラームの洪水による見逃しの防止です。Maximoには絞り込んだイベントしか届かないので、Maximo側の負荷も増えません。</p>
+
+      <h3>ユースケース2 ― 生産数から「使った分だけ」保全する</h3>
+      <p><strong>今の状態</strong>: 予防保全の多くは「3か月ごと」のような暦の間隔で計画されています。稼働の少ない設備は早すぎる保全で費用と停止時間を無駄にし、よく動く設備は遅すぎて故障の危険が高まります。</p>
+      <p><strong>つなぎ方</strong>: MESが記録する生産数・ショット数・稼働時間を、Flinkで設備ごとに集計し、決めた間隔(たとえば1時間ごと)でMaximoのメーター値として送ります。Maximoの予防保全を、暦ではなくメーター値にもとづいて作業指示を出す設定にします。</p>
+      <p><strong>効果の出どころ</strong>: 過剰な保全の削減と、保全の遅れによる故障の予防です。新しいセンサーを付けなくても、MESがすでに持っているデータで始められるので、投資が小さく済みます。</p>
+
+      <h3>ユースケース3 ― 停止の理由と保全の記録を結びつけて分析する</h3>
+      <p><strong>今の状態</strong>: 設備がなぜ、何分止まったかはMESにあり、誰がどんな修理をしたかはMaximoにあります。2つを突き合わせる作業は、月末に担当者が表計算で行っています。</p>
+      <p><strong>つなぎ方</strong>: MESの稼働・停止イベントと、Maximoが発行する作業指示の状態変化(起票・着手・完了)の両方をトピックに流し、Flinkで設備ごとに時間で結合します。結果をTableflowでIceberg形式の表にして、watsonx.dataや既存のBIツールから見られるようにします。</p>
+      <p><strong>効果の出どころ</strong>: 保全が原因の停止時間、修理にかかった時間(MTTR)、故障の間隔(MTBF)、設備総合効率(OEE)の停止ロスを、月末を待たずにほぼリアルタイムで見られます。集計の手作業もなくなります。</p>
+
+      <h3>ユースケース4 ― 保全計画と生産計画をすり合わせる</h3>
+      <p><strong>今の状態</strong>: 保全部門は保全の予定を、生産部門は生産の予定を別々に立て、会議や電話で調整しています。調整が漏れると、保全のために止めたい時間に生産が入っていたり、段取り替えで止まっている時間に保全をしそこねたりします。</p>
+      <p><strong>つなぎ方</strong>: Maximoが発行する保全の予定と、MESが出す生産計画・段取り替えの予定をトピックで共有します。重なりや、保全をまとめて行える停止時間をFlinkで見つけて、両方の担当者に知らせます。</p>
+      <p><strong>効果の出どころ</strong>: 計画外の停止の削減と、段取り替えなど既存の停止時間に保全を寄せることによる停止時間の合計の短縮です。</p>
+
+      <h3>ユースケース5 ― MRO在庫と連携し、部品待ちと過剰在庫を減らす</h3>
+      <p>MRO(Maintenance, Repair and Operations)在庫は、保全や修理に使う予備品・消耗品の在庫です。製品の原材料と違って使う時期が読みにくいため、「いざというときに部品がなくて修理が止まる」ことと、「念のため持っている部品が何年も動かない」ことが同時に起きやすい在庫です。</p>
+      <p><strong>今の状態</strong>: 作業指示を出してから、保全担当が倉庫や在庫の画面で部品の有無を調べます。部品がなければそこから発注するため、修理の時間の多くが部品待ちになることがあります。発注点は過去の経験で決めたまま見直されず、工場ごとに同じ部品を別々に抱えていることもあります。</p>
+      <p><strong>つなぎ方</strong>: 3つの流れを作ります。</p>
+      <ul class="body">
+        <li><strong>作業指示と同時に部品を確かめる</strong>: ユースケース1で作業指示のもとになるイベントが出た時点で、Flinkが修理に必要な部品と、Maximoが発行する保管場所ごとの在庫数を突き合わせます。足りなければ、保全担当と購買担当にすぐ知らせ、購買依頼のもとになるイベントを出します。</li>
+        <li><strong>使った分から需要を読む</strong>: ユースケース2のメーター値(生産数・稼働時間)と、Maximoの在庫の払い出しの記録を結びつけ、設備の使われ方に応じた部品の消費の見通しを作ります。これを発注点や発注量の見直しに使います。</li>
+        <li><strong>工場をまたいで在庫を見る</strong>: 複数の工場や保管場所の在庫の増減を一つのトピックに集め、ERPの発注・入荷の状態ともつなぎます。ある工場で足りない部品が別の工場にあれば、新しく発注せずに融通する判断ができます。</li>
+      </ul>
+      <p><strong>効果の出どころ</strong>: 部品待ちによる修理時間の短縮(停止時間の短縮)、緊急で取り寄せる費用の削減、過剰な在庫や長く動かない在庫の削減です。第8章のMichelinや第11章のL'Oréal・Ticketmasterと同じ「在庫をリアルタイムに見える化する」型を、保全の部品に当てはめたものと説明できます。</p>
+
+      <h3>ユースケース6 ― 保全担当を助けるAIエージェント(発展形)</h3>
+      <p>ユースケース1〜3と5でデータの流れができると、その上にAIエージェントを置けます。たとえば「3号機の異常停止の原因として考えられるものと、過去の同じような修理は?」という質問に、エージェントが今の設備の状態(Confluentのストリーム)と過去の作業指示(Maximo)を合わせて答え、必要な部品の在庫と取り寄せにかかる日数まで示す使い方です。ConfluentのReal-Time Context EngineはMCPで最新のデータをエージェントに渡せるため、この構成の部品になります。ただし、MaximoとのつなぎこみやAIの回答の検証は個別の設計と検証が必要です。最初の提案ではなく、次の段階の話として紹介します。</p>
+
+      <div class="note">
+        <strong>提案前に確認すること</strong>
+        <ul>
+          <li><strong>Kafkaの製品の扱い</strong>: 2026年12月11日時点で確認したMaximo Application Suiteのインストール資料はKafkaとしてRed Hat AMQ StreamsとIBM Event Streamsを挙げ、MASの自動構築ツールの資料はStrimzi・AMQ Streams・Event Streams・AWS MSKを挙げています。どちらにもConfluentの名前はまだありません。IBM Confluentを連携フレームワークのKafkaとして使う場合のサポートの扱いは、最新の資料と社内の窓口で確認します。</li>
+          <li><strong>Event Streamsの非推奨化</strong>: 第7章のとおり、Event Streamsは非推奨になり、今後のKafkaとFlinkのソリューションはIBM Confluentから提供されます。Event StreamsをMaximoと組み合わせて使っているお客様には、移行の相談とあわせてこの章のユースケースを紹介できます。</li>
+          <li><strong>MaximoのIoT機能の変化</strong>: Maximo MonitorのIoT機能の一部は9.2で削除されています。センサーデータの取り込みをMaximo側の機能とConfluent側のどちらで行うかは、お客様のMASの版を確かめてから設計します。</li>
+          <li><strong>MRO在庫のデータの置き場所</strong>: 予備品の在庫をMaximoで管理しているか、ERPや別の在庫システムで管理しているかはお客様によって違います。どのシステムが在庫数の正本かを先に決め、そこから在庫の増減をイベントとして出す設計にします。部品と設備・作業の対応(どの修理にどの部品を使うか)が登録されていないと、ユースケース5の部品の突き合わせはできません。</li>
+          <li><strong>OPC UA</strong>: 今回の確認では、Confluentの資料でOPC UA専用のコネクタは見つかりませんでした。OPC UAの設備は、MQTTに変換するゲートウェイやパートナー製品を経由してつなぐ前提で考えます。</li>
+        </ul>
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>EAMとMESは同じ設備を別々の立場から見ている。Confluentで加工した「業務のイベント」だけを渡し合い、MRO在庫までつなげば、新しいセンサーがなくても停止と部品待ちを減らせる。</p></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="chapter" id="ch-13" data-title="費用対効果の高い始め方 ― 優先順位と効果の見積もり" data-years="Use case ― 小さく始めて広げる" data-category="case">
+      <p class="years">USE CASE ― 費用対効果</p>
+      <h2>費用対効果の高い始め方 ― 優先順位と効果の見積もり</h2>
+      <p class="who">どのユースケースから始め、効果をどう見積もるか</p>
+
+      <p>Confluentが公開している予知保全のブログは、Siemensの調査を引用して、計画外の停止がFortune Global 500の企業に年間売上高の11%に相当する損失を与えていると紹介しています。製造業のお客様にとって、停止時間は最も分かりやすいお金の話です。ただし、最初から全工場・全設備を対象にすると費用も期間も膨らみます。効果がはっきり出る小さな範囲から始めます。</p>
+
+      <h3>ユースケースの優先順位</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ユースケース</th><th>導入のしやすさ</th><th>効果の見えやすさ</th><th>使うデータ</th><th>おすすめの順番</th></tr></thead>
+        <tbody>
+          <tr><td>2. 使った分だけ保全</td><td>高い(新しいセンサー不要)</td><td>中(保全費の削減)</td><td>MESの生産数・稼働時間</td><td>最初の候補</td></tr>
+          <tr><td>1. アラームから作業指示</td><td>中(アラームの条件設計が必要)</td><td>高い(停止時間の短縮)</td><td>設備アラーム・計測値</td><td>最初の候補</td></tr>
+          <tr><td>3. 停止と保全の結合分析</td><td>中</td><td>高い(停止ロスの見える化)</td><td>MESの停止イベント・作業指示の状態</td><td>第2段階</td></tr>
+          <tr><td>4. 保全計画と生産計画のすり合わせ</td><td>やや低い(業務の変更を伴う)</td><td>中〜高い</td><td>保全予定・生産計画</td><td>第2段階</td></tr>
+          <tr><td>5. MRO在庫との連携</td><td>中(部品と設備・作業の対応づけが前提)</td><td>高い(部品待ちの短縮・在庫の削減)</td><td>在庫の増減・作業指示・発注と入荷</td><td>第2段階(1と組み合わせると効果大)</td></tr>
+          <tr><td>6. 保全のAIエージェント</td><td>低い(個別の設計と検証が必要)</td><td>将来の差別化</td><td>上のすべて</td><td>第3段階</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>費用を抑える設計の工夫</h3>
+      <ul class="body">
+        <li><strong>生データと業務イベントを分ける</strong>: 量の多いセンサーの生データは、コストを優先したFreightクラスターやWarpStreamに流し、Flinkで絞り込んだ業務イベントだけを、Maximoにつなぐクラスターで扱います。</li>
+        <li><strong>集計は流れているうちに行う</strong>: Flinkで集計してからMaximoやMESに渡せば、受け側のシステムの負荷と改修を小さくできます。</li>
+        <li><strong>ETLを作らない</strong>: 分析用のデータはTableflowでIceberg形式の表にすれば、分析基盤への個別のETL処理を作らずに済みます。</li>
+        <li><strong>1対1の連携を置き換える</strong>: MESとMaximoの間に個別の連携がすでにある場合、トピック経由に置き換えると、後から品質管理や生産計画のシステムを足すときに既存の連携を改修しなくて済みます。</li>
+        <li><strong>1ラインから始める</strong>: 対象を1つの生産ライン、または停止の影響が大きい設備のグループに絞って始め、効果を確かめてから広げます。</li>
+      </ul>
+
+      <h3>効果の見積もり方</h3>
+      <p>効果は、お客様自身の数字で計算するのが最も説得力があります。次の式を使い、カッコの中の数字をお客様と一緒に埋めていきます。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>効果の項目</th><th>計算式</th><th>お客様に聞く数字</th></tr></thead>
+        <tbody>
+          <tr><td>停止時間の短縮</td><td>短縮できる停止時間(時間/年)×停止1時間あたりの損失額</td><td>対象設備の年間の計画外停止時間、異常の発見から修理着手までの平均時間、1時間あたりの損失額</td></tr>
+          <tr><td>過剰な保全の削減</td><td>減らせる予防保全の回数(回/年)×1回あたりの費用(部品+作業+停止)</td><td>対象設備の予防保全の回数と費用、実際の稼働率</td></tr>
+          <tr><td>部品待ちの短縮</td><td>減らせる部品待ちの時間(時間/年)×停止1時間あたりの損失額 + 減らせる緊急調達の回数×1回あたりの割増費用</td><td>修理のうち部品待ちで止まった時間、緊急調達の回数と割増費用</td></tr>
+          <tr><td>MRO在庫の削減</td><td>減らせる在庫金額×在庫の保有コスト率(保管・金利・陳腐化)</td><td>予備品の在庫金額、1年以上動いていない在庫の金額、工場間で重複している部品</td></tr>
+          <tr><td>手作業の削減</td><td>減る作業時間(時間/月)×12×人件費の単価</td><td>アラームの手入力、月末の集計、計画の調整にかかる時間</td></tr>
+          <tr><td>連携の保守費の削減</td><td>置き換える個別連携の年間保守費</td><td>MES・EAM・その他システム間の連携の数と保守費</td></tr>
+        </tbody>
+      </table></div>
+      <p>費用の側には、Confluentの利用料(クラウドなら使用量に応じた料金)、MESとMaximoの連携の設計・構築費、運用費を置きます。効果の合計が費用を何年で上回るかを、対象を1ラインに絞った場合と、全工場に広げた場合の2つで示すと、お客様は最初の一歩を決めやすくなります。</p>
+
+      <h3>提案の進め方</h3>
+      <ol class="body">
+        <li><strong>停止の上位を聞く</strong>: 停止時間が長い、または損失の大きい設備を上から3つ挙げてもらう。</li>
+        <li><strong>データの所在を確かめる</strong>: その設備について、MESに生産数や停止理由があるか、アラームがどこに出ているか、Maximoで作業指示を管理しているかを確かめる。</li>
+        <li><strong>ユースケースを1つ選ぶ</strong>: データがそろっているものの中から、上の表で最初の候補にあたるものを選ぶ。</li>
+        <li><strong>小さく検証する</strong>: 1ラインで、上の式の数字が実際に動くかを数か月で確かめる。</li>
+        <li><strong>広げる</strong>: 検証で確かめた効果をもとに、他のラインとユースケース3〜6に広げる。修理の時間のうち部品待ちが大きいお客様には、ユースケース1と5を組み合わせて提案する。</li>
+      </ol>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>製造業の提案は「停止時間」から始める。新しいセンサーのいらないユースケースを1ラインで試し、お客様自身の数字で効果を示す。</p></div>
+    </section>
+
+    <!-- 14 -->
+    <section class="chapter" id="ch-14" data-title="営業トーク ― 誰に、何を、どう語るか" data-years="Sales ― ペルソナ / 質問 / 懸念への回答" data-category="sales">
+      <p class="years">SALES ― 提案の組み立て</p>
+      <h2>営業トーク ― 誰に、何を、どう語るか</h2>
+      <p class="who">ここまでの内容を、お客様との会話に落とし込みます</p>
+
+      <h3>相手ごとのメッセージ</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>相手</th><th>関心</th><th>響くメッセージ</th><th>使う事例</th></tr></thead>
+        <tbody>
+          <tr><td>経営層・事業部門</td><td>AI投資の成果、顧客体験、売上</td><td>AIが「昨日のデータ」で動いていては成果が出ない。「今」のデータを渡す基盤が成果を決める</td><td>Marriott、JR東日本</td></tr>
+          <tr><td>CIO・IT企画</td><td>システムの複雑さ、変更のスピード、コスト</td><td>1対1の連携をやめてイベントでつなげば、新サービスのたびに既存システムを改修しなくて済む</td><td>JR東日本、Citizens Bank</td></tr>
+          <tr><td>基盤・運用チーム</td><td>安定運用、障害、人手</td><td>Kafkaの運用はConfluentに任せ、チームは開発チームの支援に集中する</td><td>BMW、DKV Mobility</td></tr>
+          <tr><td>データ・AIチーム</td><td>データの品質、鮮度、ガバナンス</td><td>流れている段階で加工・管理した「データ製品」を、AIや分析で使い回す(シフトレフト)</td><td>Citizens Bank</td></tr>
+          <tr><td>製造業の保全・生産技術</td><td>停止時間、保全費、部品待ち、MRO在庫、現場の手間</td><td>MES・Maximo・MRO在庫を「業務のイベント」でつなげば、新しいセンサーがなくても使った分だけの保全、アラームからの自動起票、部品待ちと過剰在庫の削減ができる</td><td>BMW、第12・13章</td></tr>
+          <tr><td>既存のIBMのお客様</td><td>メインフレーム、MQ、Event Streamsの将来</td><td>今のIBM資産を活かしたまま、そのデータをwatsonxのAIまでつなげる</td><td>Citizens Bank、Nationwide</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>話を切り出すきっかけ</h3>
+      <ul class="body">
+        <li>生成AI・AIエージェントのPoCが本番に進まない</li>
+        <li>夜間バッチの処理時間が延び、翌朝に間に合わない</li>
+        <li>データ連携の改修がプロジェクトの遅れの原因になっている</li>
+        <li>オープンソースのKafkaを自前運用していて、担当者が疲弊している</li>
+        <li>IBM Event Streamsを使っている(非推奨化への対応が必要)</li>
+        <li>メインフレームのデータを、クラウドの分析やAIで使いたい</li>
+      </ul>
+
+      <h3>想定される懸念と答え方</h3>
+      <div class="note">
+        <ul>
+          <li><strong>「IBMに買われて、オープンさが失われないか?」</strong><br>Kafka自体はApacheのオープンソースプロジェクトで、Confluentは引き続き3大クラウドすべてで提供されています。Tableflowもオープンな表形式(Iceberg/Delta Lake)で、Snowflake・Databricks・BigQueryなどとつながります。ただし、Forresterが指摘するような今後の製品計画やライセンスの変化への懸念はあるため、ごまかさずに公式の発表に沿って説明します。</li>
+          <li><strong>「オープンソースのKafkaで十分では?」</strong><br>動かすことはできても、24時間365日の安定運用、ガバナンス、コネクタ、Flinkの運用まで自前で抱えると人手がかかります。BMWとDKV Mobilityは、まさにその負担から移行しました。</li>
+          <li><strong>「MQがあるのに、なぜKafkaも必要なのか?」</strong><br>役割が違います(第3章の表)。MQは1件1件の確実な受け渡し、Kafkaは大量のイベントを複数の受け手に配り、記録として残す仕組みです。IBMは両者をつないだ使い方を推しています。</li>
+          <li><strong>「AIエージェント向けの機能は、もう使えるのか?」</strong><br>Real-Time Context EngineとStreaming Agentsは2026年にGAになりました。一方で、異常検知などのML関数やオンプレミスのAI機能はプレビュー段階のものもあります。機能ごとに提供状況を確認して伝えます。</li>
+        </ul>
+      </div>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>製品から話さず、相手の「遅い・分断・運用が重い」から話す。事例は相手の業種に近い型を選ぶ。</p></div>
+    </section>
+
+    <!-- 15 -->
+    <section class="chapter" id="ch-15" data-title="まとめ ― 講義の組み立て方と出典" data-years="Closing" data-category="none">
+      <h2>まとめ ― 講義の組み立て方と出典</h2>
+      <p>最後に、本書の内容を30分程度の講義に組み立てる場合の流れを示します。</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>時間</th><th>内容</th><th>対応する章</th></tr></thead>
+        <tbody>
+          <tr><td>0〜5分</td><td>問いかけ: AIが本番に乗らない本当の理由は何か(遅い・分断・運用が重い)</td><td>第2章</td></tr>
+          <tr><td>5〜8分</td><td>IBMがConfluentを買った理由(110億ドル、6,500社超、Fortune 500の40%)</td><td>第1章</td></tr>
+          <tr><td>8〜15分</td><td>Kafkaの基本と5つの柱(流す・つなぐ・加工する・管理する・問い合わせる)</td><td>第3・4章</td></tr>
+          <tr><td>15〜20分</td><td>AIエージェントに「今」を渡す仕組みと、IBM製品とのつながり</td><td>第6・7章</td></tr>
+          <tr><td>20〜25分</td><td>事例: BMW(製造)、Citizens Bank(金融)、JR東日本(国内)</td><td>第8〜11章</td></tr>
+          <tr><td>25〜28分</td><td>製造業向け: EAM×MES×MRO在庫のユースケースと、費用対効果の高い始め方</td><td>第12・13章</td></tr>
+          <tr><td>28〜30分</td><td>相手別のメッセージと、よくある懸念への答え方</td><td>第5・14章</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="keymsg"><p class="k-label">全体を一言で</p><p>AIの成果は、モデルではなくデータの鮮度で決まる。IBM Confluentは、メインフレームから工場のセンサーまで、企業の「今」をAIに届ける基盤である。</p></div>
+
+      <div class="sources">
+        <p><strong>出典</strong>(いずれも2026年12月11日にリンクが有効であることを確認)</p>
+        <ol>
+          <li>IBM Newsroom「IBM Completes Acquisition of Confluent, Making Real Time Data the Engine of Enterprise AI and Agents」(2026-03-17) <a href="https://newsroom.ibm.com/2026-03-17-ibm-completes-acquisition-of-confluent,-making-real-time-data-the-engine-of-enterprise-ai-and-agents">newsroom.ibm.com</a></li>
+          <li>Confluent(日本語サイト)同プレスリリース <a href="https://www.confluent.io/ja-jp/press-release/ibm-completes-acquisition-of-confluent/">confluent.io/ja-jp</a></li>
+          <li>IBM「IBM and Confluent announce ability to connect, process and govern real-time data for applications and AI agents」(2026-03-17) <a href="https://www.ibm.com/new/announcements/ibm-and-confluent-announce-ability-to-connect-process-and-govern-real-time-data-for-applications-and-ai-agents">ibm.com</a></li>
+          <li>IBM 製品ページ「IBM Confluent」 <a href="https://www.ibm.com/products/confluent">ibm.com/products/confluent</a></li>
+          <li>IBM「Real-time context for AI across hybrid environments」(2026-05-05) <a href="https://www.ibm.com/new/announcements/real-time-context-for-ai-across-hybrid-environments">ibm.com</a></li>
+          <li>IBM「IBM announcements at Think 2026」(watsonx.dataとTableflowの連携の記述) <a href="https://www.ibm.com/new/announcements/ibm-announcements-at-think-2026">ibm.com</a></li>
+          <li>IBM Think「Think 2026 data recap」(2026-05-08) <a href="https://www.ibm.com/think/news/think-2026-data-recap">ibm.com/think</a></li>
+          <li>Forrester「Why IBM Paid $11B For Real-Time AI, Not Kafka」(2026-03-25) <a href="https://www.forrester.com/blogs/why-ibm-paid-11b-for-real-time-ai-not-kafka">forrester.com</a></li>
+          <li>Confluent ブログ「What's New in Q4'26 Confluent Data Streaming Platform」(2026-11-04) <a href="https://www.confluent.io/ja-jp/blog/2026-q4-confluent-bundle-launch/">confluent.io</a></li>
+          <li>Confluent ブログ「New in Confluent Intelligence」(2026年第2四半期、2026-05-19) <a href="https://www.confluent.io/blog/2026-q2-confluent-intelligence-update/">confluent.io</a></li>
+          <li>Confluent ブログ「Introducing Real-Time Context Engine」(2025-10-29) <a href="https://www.confluent.io/blog/introducing-real-time-context-engine-ai/">confluent.io</a></li>
+          <li>Confluent プレスリリース「Streaming Agents」(2025-10-29) <a href="https://www.confluent.io/press-release/streaming-agents-observe-reason-act/">confluent.io</a></li>
+          <li>Confluent 製品ページ(Confluent Cloud / Platform / Private Cloud / Tableflow / Stream Governance / Shift Left) <a href="https://www.confluent.io/confluent-cloud/">confluent.io/confluent-cloud</a>、<a href="https://www.confluent.io/product/tableflow/">tableflow</a>、<a href="https://www.confluent.io/product/stream-governance/">stream-governance</a>、<a href="https://www.confluent.io/product/confluent-private-cloud/">private-cloud</a></li>
+          <li>IBM Event Automation ドキュメント「Migrating Event Streams to Confluent Platform: IBM MQ source connector」 <a href="https://ibm.github.io/event-automation/es/connector-migration/ibm-mq-source/">ibm.github.io/event-automation</a></li>
+          <li>IBM Docs「Integration by using Apache Kafka」(Maximo Manage 連携フレームワーク) <a href="https://www.ibm.com/docs/SSLPL8_cd/com.ibm.mif.doc/kafka/c_kafka_overview.html">ibm.com/docs</a></li>
+          <li>IBM Docs「Installing Apache Kafka」(Maximo Application Suite の依存ソフトウェア) <a href="https://www.ibm.com/docs/en/SSRHPA_cd/appsuite/install/dependencies/apache_kafka.html">ibm.com/docs</a></li>
+          <li>MAS DevOps Ansible Collection「kafka」ロール <a href="https://ibm-mas.github.io/ansible-devops/roles/kafka">ibm-mas.github.io</a></li>
+          <li>IBM Support「Maximo Monitor 9.2 で削除されるIoT機能」 <a href="https://www.ibm.com/support/pages/node/7267306">ibm.com/support</a></li>
+          <li>Confluent ブログ「Delivering Real-Time Manufacturing Predictive Maintenance」(2023-12-05) <a href="https://www.confluent.io/blog/predictive-maintenance-in-manufacturing/">confluent.io</a></li>
+          <li>Confluent ユースケース「Real-Time Predictive Maintenance」 <a href="https://www.confluent.io/use-case/predictive-maintenance/">confluent.io</a>、製造業向けページ <a href="https://www.confluent.io/industry-solutions/manufacturing/">confluent.io</a></li>
+          <li>Confluent Docs「MQTT Source Connector for Confluent Cloud」 <a href="https://docs.confluent.io/cloud/current/connectors/cc-mqtt-source.html">docs.confluent.io</a></li>
+          <li>PR TIMES(Confluent Japan)「JR東日本、Suicaを進化させる『Beyond the Border』の実現に向け、データストリーミングプラットフォーム『Confluent』を採用」(2026-07-30) <a href="https://prtimes.jp/main/html/rd/p/000000019.000153239.html">prtimes.jp</a></li>
+          <li>Confluent 事例: BMW Group <a href="https://www.confluent.io/ja-jp/customers/bmw-group">confluent.io</a>、Citizens Bank <a href="https://www.confluent.io/ja-jp/customers/citizens-bank">confluent.io</a>、DKV Mobility <a href="https://www.confluent.io/ja-jp/customers/dkvmobility/">confluent.io</a></li>
+        </ol>
+      </div>
+
+      <p class="colophon">作成日 2026-12-11。公開情報のみをもとにした個人の学習・講義準備用ノートで、IBMおよびConfluentの公式資料ではありません。製品名・提供状況・数値は作成日時点の公開情報に基づき、今後変わることがあります。事例の数値は各社またはベンダーの公表値です。</p>
+    </section>
+
+    <!-- 16 -->
+    <section class="chapter" id="ch-16" data-title="付録 ― 製造業向けユースケース(スライド v2)" data-years="Appendix ― 14枚" data-category="case">
+      <p class="years">APPENDIX ― スライド</p>
+      <h2>付録 ― 製造業向けユースケース(スライド v2)</h2>
+      <p class="who">第12・13章を、保全実務の用語と業務フロー(As-Is → To-Be → KPI)で14枚にまとめたスライドです</p>
+      <p>話す内容の詳細(各ユースケースの説明、効果の試算式、ヒアリング項目、確認事項の根拠と出典)は、PowerPoint版のノートに入っています。スライドの画像は横長なので、スマホでは横向きにすると読みやすくなります。</p>
+      <div class="slides">
+        <figure><img src="slides_v2/s01.jpg" alt="スライド1" loading="lazy" width="1600" height="900"><figcaption>1 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s02.jpg" alt="スライド2" loading="lazy" width="1600" height="900"><figcaption>2 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s03.jpg" alt="スライド3" loading="lazy" width="1600" height="900"><figcaption>3 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s04.jpg" alt="スライド4" loading="lazy" width="1600" height="900"><figcaption>4 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s05.jpg" alt="スライド5" loading="lazy" width="1600" height="900"><figcaption>5 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s06.jpg" alt="スライド6" loading="lazy" width="1600" height="900"><figcaption>6 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s07.jpg" alt="スライド7" loading="lazy" width="1600" height="900"><figcaption>7 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s08.jpg" alt="スライド8" loading="lazy" width="1600" height="900"><figcaption>8 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s09.jpg" alt="スライド9" loading="lazy" width="1600" height="900"><figcaption>9 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s10.jpg" alt="スライド10" loading="lazy" width="1600" height="900"><figcaption>10 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s11.jpg" alt="スライド11" loading="lazy" width="1600" height="900"><figcaption>11 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s12.jpg" alt="スライド12" loading="lazy" width="1600" height="900"><figcaption>12 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s13.jpg" alt="スライド13" loading="lazy" width="1600" height="900"><figcaption>13 / 14</figcaption></figure>
+        <figure><img src="slides_v2/s14.jpg" alt="スライド14" loading="lazy" width="1600" height="900"><figcaption>14 / 14</figcaption></figure>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottombar">
+    <button id="prev-btn" class="nav-btn" aria-label="前の章へ">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      前へ
+    </button>
+    <button id="toc-open-2" class="nav-btn toc-center">目次</button>
+    <button id="next-btn" class="nav-btn" aria-label="次の章へ">
+      次へ
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+  </nav>
+
+  <div class="toc-overlay" id="toc-overlay" hidden role="dialog" aria-modal="true" aria-label="目次">
+    <div class="toc-panel">
+      <div class="toc-header">
+        <h2>目次</h2>
+        <button id="toc-close" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list"></ol>
+      <a class="toc-back" href="https://hinoyasai1984-afk.github.io/bookshelf/">← 本棚に戻る</a>
+    </div>
+  </div>
+
+</div>
+<script src="app.js?v=2"></script>
+</body>
+</html>

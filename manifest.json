@@ -1,0 +1,15 @@
+{
+  "name": "IBM Confluent 入門",
+  "short_name": "IBM Confluent",
+  "description": "IBM Confluentを営業・技術・公開事例・製造業向けユースケースの観点からストーリーで学ぶ、公開情報ベースのブックアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ECEEF0",
+  "theme_color": "#3B5A8C",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
