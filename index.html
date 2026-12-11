@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=3" />
+<link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       </button>
     </div>
     <div class="topbar-title">
-      <span class="chap-index" id="chap-index">1 / 17</span>
+      <span class="chap-index" id="chap-index">1 / 18</span>
       <span class="chap-title-mini" id="chap-title-mini">はじめに</span>
     </div>
     <div class="topbar-actions">
@@ -54,6 +54,7 @@
       <div class="legend">
         <div class="item"><span class="dot sales"></span><span><strong>営業の観点</strong> ― なぜ今なのか、お客様のどんな課題を解くのか、どう話を切り出すのか(第1・2・14章)</span></div>
         <div class="item"><span class="dot tech"></span><span><strong>技術の観点</strong> ― Kafkaの基本、プラットフォームの構成、提供形態、AIエージェントとの関係、IBM製品とのつながり(第3〜7章)</span></div>
+        <div class="item"><span class="dot tech"></span><span><strong>用語・概念ミニ辞典</strong> ― 本書とスライドに出てくるITと保全実務の用語(第16章)。付録はスライド(第17章)</span></div>
         <div class="item"><span class="dot case"></span><span><strong>ユースケース</strong> ― 製造・金融・交通・小売の公開事例(第8〜11章)と、EAM・MESを組み合わせた製造業向けのユースケース設計(第12・13章)</span></div>
       </div>
 
@@ -180,7 +181,7 @@
       <p>IBMの買収発表でも、IBM MQは「トランザクションのメッセージング」、Confluentは「大規模なイベントストリーミング」と役割を分けて説明しています。両方をつなげば、基幹系の確実なトランザクションを、そのまま分析やAIにも流せます(第7章)。</p>
 
       <h3>Apache Flink ― 流れながら加工する</h3>
-      <p>Kafkaがデータを「運ぶ」仕組みだとすれば、Apache Flink(フリンク)はデータを「流れながら加工する」仕組みです。複数のトピックを結合する、5分ごとに集計する、異常な値を見つけるといった処理を、データが届いた瞬間に行えます。IBMのThink 2026の記事も、Confluentのデータストリーミングプラットフォームは「KafkaとFlinkの技術の上に作られている」と説明しています。</p>
+      <p>Kafkaがデータを「運ぶ」仕組みだとすれば、Apache Flink(フリンク)はデータを「流れながら加工する」仕組みです。複数のトピックを結合する、5分ごとに集計する、異常な値を見つけるといった処理を、データが届いた瞬間に行えます。IBMのThink 2026の記事も、Confluentのデータストリーミングプラットフォームは「KafkaとFlinkの技術の上に作られている」と説明しています。Flinkの仕組みは第16章の用語・概念ミニ辞典でも詳しく説明しています。</p>
 
       <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>Kafkaは「出来事の記録」を、書き手と読み手を切り離して流し続ける仕組み。だからシステムを足しても連携がからまない。</p></div>
     </section>
@@ -679,11 +680,134 @@
     </section>
 
     <!-- 16 -->
-    <section class="chapter" id="ch-16" data-title="付録 ― 製造業向けユースケース(スライド v2)" data-years="Appendix ― 14枚" data-category="case">
+    <section class="chapter" id="ch-16" data-title="用語・概念ミニ辞典" data-years="Glossary ― スライドに出てくる用語" data-category="tech">
+      <p class="years">GLOSSARY ― 用語・概念</p>
+      <h2>用語・概念ミニ辞典</h2>
+      <p class="who">本書と付録のスライド(第17章)に出てくる用語・概念・機能を、分野ごとにまとめました</p>
+
+      <p>製造業向けのユースケースは、ITの用語(Kafka、Flinkなど)と、工場の保全実務の用語(TBM、MTTR、引当など)が混ざって出てきます。お客様の保全・生産・資材の担当者と話すときは後者が、IT部門と話すときは前者が共通語になります。両方を行き来できるように、ここで意味をそろえておきます。</p>
+
+      <h3>まず押さえる: Apache Flink(フリンク)とは</h3>
+      <p>Apache Flinkは、Apache Software Foundationが開発するオープンソースの<strong>ストリーム処理エンジン</strong>です。Kafkaがデータを「運ぶ・ためる」仕組みだとすれば、Flinkはそのデータを「流れている最中に計算する」仕組みです。データベースに一度ためてから集計するのではなく、イベントが届くたびに計算を進め、結果を次のトピックへ流します。</p>
+      <ul class="body">
+        <li><strong>状態を持てる</strong>: 「この設備の直近5分間の温度」「この部品の在庫数」のような途中の計算結果(状態)を覚えておけます。だから「5分間続けて閾値を超えたら」という判定や、同じアラームの重複をまとめる処理ができます。</li>
+        <li><strong>時間の窓(ウィンドウ)で集計できる</strong>: 「1時間ごとの生産数」「1日ごとの停止時間」のように、時間で区切った集計が得意です。</li>
+        <li><strong>複数の流れを突き合わせられる</strong>: MESの停止イベントとMaximoの作業指示のように、別々のトピックを設備IDと時刻で結合(突合)できます。</li>
+        <li><strong>SQLでも書ける</strong>: Confluent Cloudでは、Flinkをサーバーの管理なしで使える(サーバーレス)形で提供しており、SQL・Python・Javaで処理を書けます。Kafkaのトピックが自動的にFlinkの表として見えます。</li>
+      </ul>
+      <p>スライドのユースケースでは、Flinkが「閾値判定・重複抑止・集計・突合」をすべて担当しています。Maximoは受け取ったメッセージを順に処理するだけなので、計算はFlinkで済ませ、結果の業務イベントだけをMaximoに渡す、というのが全体の設計の考え方です。</p>
+
+      <h3>データストリーミングの技術</h3>
+      <dl class="glossary">
+        <dt>イベント</dt><dd>「何かが起きた」という時刻つきの事実の記録。例: 「3号機の温度が80℃を超えた」「部品Aが1個払い出された」。</dd>
+        <dt>Apache Kafka(カフカ)</dt><dd>イベントを大量に、止まらずに配るためのオープンソースの基盤。書き手と読み手を切り離せるのが特徴(第3章)。</dd>
+        <dt>トピック</dt><dd>Kafkaの中で、イベントを種類ごとに分けてためておく場所。「設備アラーム」「作業指示の状態」などの単位で作る。</dd>
+        <dt>プロデューサー / コンシューマー</dt><dd>トピックに書き込む側 / 読み出す側のシステム。</dd>
+        <dt>ストリーム処理</dt><dd>データをためてから処理する(バッチ処理)のではなく、届いた順に処理し続けること。Flinkがこれを行う。</dd>
+        <dt>閾値判定(しきいちはんてい)</dt><dd>計測値が決めた値(閾値)を超えたかどうかを判定すること。スライドでは「5分間続けて超えた」のように持続時間の条件も組み合わせる(持続時間条件)。</dd>
+        <dt>重複抑止</dt><dd>同じ設備から同じアラームが何度も出たとき、一定時間内は1件にまとめること。アラームの洪水で本当の異常が埋もれるのを防ぐ。</dd>
+        <dt>集計 / 突合(とつごう)</dt><dd>集計は、生産数などを設備ごと・時間ごとにまとめること。突合は、別々のシステムのデータを設備IDや時刻をキーに照らし合わせること。</dd>
+        <dt>コネクタ</dt><dd>データベースやMQTTブローカーなどとKafkaをつなぐ部品。プログラムを書かずに設定だけで取り込み・送り出しができる。Confluentは150種類前後の構築済みコネクタを提供している。</dd>
+        <dt>MQTT Sourceコネクタ</dt><dd>Confluent Cloudのフルマネージドのコネクタのひとつで、MQTTブローカーの指定トピックを購読し、Kafkaに取り込む。</dd>
+        <dt>イベント基盤</dt><dd>イベントを集めて、加工して、必要なシステムに配る共通の土台。本書ではIBM Confluentのこと。</dd>
+        <dt>業務イベント</dt><dd>センサーの生データではなく、業務の単位になったイベント。例: 保全依頼の起票、メーター値の更新、在庫の払出。Maximoにはこれだけを渡す。</dd>
+        <dt>ポイント・ツー・ポイント連携 / ハブ型連携</dt><dd>前者はシステム同士を1対1でつなぐ方式で、システムが増えると連携の数が急増する。後者はイベント基盤を真ん中に置き、各システムはそこにだけつなぐ方式。</dd>
+        <dt>ETL</dt><dd>Extract(抽出)・Transform(変換)・Load(格納)。データを分析基盤に移すための処理。Tableflowを使うと、分析用の個別のETLを作らずに済む。</dd>
+        <dt>Tableflow</dt><dd>Kafkaのトピックを、Apache IcebergやDelta Lakeの表(テーブル)に自動で変換するConfluentの機能(一般提供済み)。</dd>
+        <dt>Apache Iceberg(アイスバーグ)</dt><dd>大量のデータを表として扱うための、オープンな表形式。どの分析ツールからも同じデータを読める。</dd>
+        <dt>Freightクラスター</dt><dd>Confluent Cloudのクラスターの種類のひとつ。遅延よりコストを優先する大容量のデータ(ログ、センサーの生データなど)向け。</dd>
+        <dt>WarpStream</dt><dd>お客様自身のクラウドアカウントの中で動かすKafka互換の基盤(BYOC)。大量のデータを安く流す用途に向く。</dd>
+      </dl>
+
+      <h3>IBM製品と関連技術</h3>
+      <dl class="glossary">
+        <dt>IBM Confluent</dt><dd>IBMが2026年3月に買収を完了したConfluentの、IBMでの製品名。Cloud・Platform・Private Cloud・WarpStreamの4つの提供形態がある(第5章)。</dd>
+        <dt>Maximo(マキシモ)/ EAM</dt><dd>EAM(Enterprise Asset Management)は、設備の台帳・保全計画・作業指示・保全資材を管理するシステム。IBMのEAM製品がMaximoで、現在はMaximo Application Suite(MAS)として提供されている。</dd>
+        <dt>MAS / Maximo Manage</dt><dd>Maximo Application Suiteは、Maximoの各アプリケーションをまとめた製品群。Manageは、作業指示・資材などの保全業務の中心となるアプリケーション。</dd>
+        <dt>Maximo Monitor</dt><dd>IoTのデータをダッシュボードで監視するMASのアプリケーション。IoT関連の一部の機能は9.2で削除されているため、版ごとの確認が必要。</dd>
+        <dt>連携フレームワーク</dt><dd>Maximoが外部のシステムとデータをやり取りするための仕組み。REST API、ファイル、メッセージキュー(JMS・Kafka)に対応している。</dd>
+        <dt>パブリッシュ・チャネル</dt><dd>連携フレームワークで、Maximoの中で起きた変化(作業指示の状態変化など)を外部へ送る出口。</dd>
+        <dt>エンタープライズ・サービス</dt><dd>連携フレームワークで、外部から届いたメッセージを受け取ってMaximoのデータ(保全依頼など)を作る入口。</dd>
+        <dt>メッセージキュー</dt><dd>メッセージを順番に受け渡すための仕組み。Maximoの連携フレームワークはKafkaのトピックをメッセージキューとして使い、ストリーム処理の機能は使わない。</dd>
+        <dt>cronタスク</dt><dd>Maximoで、決まった間隔で自動実行されるバックグラウンド処理。Kafkaからのメッセージの読み込みもこれで行う。</dd>
+        <dt>IBM Event Streams</dt><dd>IBMがこれまで提供してきたKafkaベースの製品。非推奨となり、今後のKafka・Flinkのソリューションは IBM Confluent から提供される(第7章)。</dd>
+        <dt>watsonx.data</dt><dd>IBMのデータ基盤(レイクハウス)。分析やAIで使うデータを、来歴やポリシーの管理つきで扱う。</dd>
+        <dt>BI</dt><dd>Business Intelligence。データを集計してグラフや表で見せる分析ツールのこと。</dd>
+        <dt>ERP</dt><dd>Enterprise Resource Planning。会計・購買・販売などの基幹業務をまとめて管理するシステム。保全資材の発注や入荷はERPで管理していることが多い。</dd>
+        <dt>Real-Time Context Engine</dt><dd>Confluentの機能。ストリームで加工した最新のデータを、AIエージェントにMCPで渡す(第6章)。</dd>
+        <dt>MCP(Model Context Protocol)</dt><dd>AIエージェントが外部のデータやツールにアクセスするための共通の約束事(プロトコル)。</dd>
+        <dt>AIエージェント</dt><dd>質問に答えるだけでなく、必要なデータを自分で取りに行き、判断し、作業まで行うAIの仕組み。</dd>
+      </dl>
+
+      <h3>工場・OTの用語</h3>
+      <dl class="glossary">
+        <dt>OT / IT</dt><dd>OT(Operational Technology)は、設備や生産ラインを制御する技術・システムの総称。ITは事務・基幹系の情報システム。</dd>
+        <dt>PLC</dt><dd>Programmable Logic Controller。設備を制御する小型のコンピューター。</dd>
+        <dt>SCADA(スキャダ)</dt><dd>設備やプラントの状態を集めて監視・制御するシステム。</dd>
+        <dt>HMI</dt><dd>Human Machine Interface。設備の状態やアラームを表示し、オペレーターが操作する画面。</dd>
+        <dt>ヒストリアン</dt><dd>設備の計測値を時系列で長期間ためておく専用のデータベース。</dd>
+        <dt>MQTT</dt><dd>センサーや機器から小さなデータを軽く送るための通信方式。IoTで広く使われる。データを中継するサーバーをMQTTブローカーと呼ぶ。</dd>
+        <dt>OPC UA</dt><dd>工場の機器同士がデータをやり取りするための業界標準の通信規格。Confluentには専用のコネクタが見当たらないため、MQTTに変換するゲートウェイを通す前提にしている。</dd>
+        <dt>ゲートウェイ</dt><dd>通信方式の違う機器やネットワークの間に入って、データを変換・中継する装置やソフトウェア。</dd>
+        <dt>MES(製造実行システム)</dt><dd>Manufacturing Execution System。生産指示、生産実績、設備の稼働・停止、品質検査など、工場の現場の生産活動を管理するシステム。</dd>
+        <dt>稼働実績 / 停止理由コード</dt><dd>MESが記録する、設備が動いた時間・生産数と、止まったときの理由を表すコード(故障、段取り替え、材料待ちなど)。</dd>
+        <dt>段取り替え</dt><dd>生産する品種を切り替えるために、設備を止めて金型や設定を変える作業。</dd>
+      </dl>
+
+      <h3>保全業務の用語</h3>
+      <dl class="glossary">
+        <dt>保全依頼(SR)</dt><dd>Service Request。「この設備を見てほしい」という依頼。Maximoでは、ここから内容を確認して作業指示を作る。</dd>
+        <dt>作業指示(WO)</dt><dd>Work Order。誰が、いつ、どの設備に、どんな作業をするかを決めた指示。保全作業の記録の単位にもなる。</dd>
+        <dt>TBM(時間基準保全)</dt><dd>Time Based Maintenance。「3か月ごと」のように、暦の周期で行う予防保全。</dd>
+        <dt>CBM(状態基準保全)</dt><dd>Condition Based Maintenance。温度や振動などの設備の状態を見て、異常の兆しがあったときに行う保全。UC1の入口になる。</dd>
+        <dt>使用量基準保全(メーター基準PM)</dt><dd>生産数・稼働時間などの使用量が決めた値に達したら行う予防保全。Maximoでは「メーター」に使用量を記録し、その値で作業指示を出せる。UC2の考え方。</dd>
+        <dt>PM(予防保全)</dt><dd>Preventive Maintenance。故障する前に計画的に行う保全。</dd>
+        <dt>メーター値</dt><dd>Maximoで設備ごとに記録する使用量(稼働時間、生産数など)の値。</dd>
+        <dt>保全カレンダー / 計画停止枠</dt><dd>保全カレンダーは保全作業の予定表。計画停止枠は、段取り替えや定期停止など、あらかじめ設備を止めると決めている時間帯。保全をここに寄せると生産への影響が小さい(UC4)。</dd>
+        <dt>計画外停止 / 故障停止</dt><dd>予定していないのに設備が止まること。その主な原因が故障による停止。</dd>
+        <dt>設備重要度ランク(A/B/C)</dt><dd>止まったときの影響の大きさで設備を分類すること。Aランクは止まると生産や安全への影響が大きい設備。PoCはAランク設備を含むラインから始める。</dd>
+        <dt>完了報告</dt><dd>作業後に、実施内容・使った部品・工数などを作業指示に記録すること。</dd>
+      </dl>
+
+      <h3>保全資材(MRO)・購買の用語</h3>
+      <dl class="glossary">
+        <dt>MRO(保全資材)</dt><dd>Maintenance, Repair and Operations。保全・修理に使う予備品・消耗品のこと。製品の原材料とは別に管理される。</dd>
+        <dt>引当(ひきあて)</dt><dd>作業に使う予定の部品を、在庫の中から「この作業用」として確保すること。</dd>
+        <dt>払出 / 受入</dt><dd>払出は倉庫から部品を出すこと、受入は入荷した部品を倉庫に入れること。在庫の増減の記録(在庫トランザクション)になる。</dd>
+        <dt>欠品 / 欠品予兆 / 欠品率</dt><dd>欠品は必要な部品が在庫にないこと。欠品予兆は、このままでは欠品しそうだという兆し。欠品率は、必要なときに在庫がなかった割合。</dd>
+        <dt>発注点(ROP)</dt><dd>Reorder Point。在庫がこの数を下回ったら発注する、という基準の数。</dd>
+        <dt>購買依頼</dt><dd>部品の購入を購買部門に頼む手続き。ここから発注・入荷へ進む。</dd>
+        <dt>緊急手配</dt><dd>欠品のために急いで部品を取り寄せること。特急料金などの割増費用がかかりやすい。</dd>
+        <dt>死蔵在庫</dt><dd>長期間使われずに倉庫に眠っている在庫。保管費や陳腐化の損失を生む。</dd>
+        <dt>拠点間転送</dt><dd>ある工場で足りない部品を、在庫に余裕のある別の工場から移すこと。新しく発注するより早く安いことが多い。</dd>
+        <dt>資材マスター / マスター(正)</dt><dd>部品の基本情報の台帳。「マスター(正)」は、複数のシステムに同じデータがあるときに、どれを正しい値とするかを決めたシステムのこと。</dd>
+        <dt>部品表(設備・作業と資材の対応)</dt><dd>どの設備のどの作業に、どの部品をいくつ使うかの対応表。これがないと作業指示から必要な部品を自動で引き当てられない。</dd>
+        <dt>在庫保有コスト率</dt><dd>在庫を持つことでかかる費用(保管費・金利・陳腐化)を、在庫金額に対する割合で表したもの。</dd>
+      </dl>
+
+      <h3>指標とプロジェクトの用語</h3>
+      <dl class="glossary">
+        <dt>KPI</dt><dd>Key Performance Indicator。取り組みの効果を測るための重要な指標。</dd>
+        <dt>MTTR(平均修復時間)</dt><dd>Mean Time To Repair。故障してから直るまでの平均時間。部品待ちの時間もここに含まれる。</dd>
+        <dt>MTBF(平均故障間隔)</dt><dd>Mean Time Between Failures。故障から次の故障までの平均の稼働時間。長いほど故障しにくい。</dd>
+        <dt>OEE(設備総合効率)</dt><dd>Overall Equipment Effectiveness。設備が本来の能力をどれだけ生かせているかを、時間稼働率×性能稼働率×良品率で表す指標。</dd>
+        <dt>停止ロス</dt><dd>設備が止まったことで失われた生産の時間。故障ロスや、段取り・調整ロスなどに分けて分析する。</dd>
+        <dt>リードタイム</dt><dd>ある工程の始まりから終わりまでの時間。スライドでは「異常の検知から作業指示の発行まで」の時間。</dd>
+        <dt>As-Is / To-Be</dt><dd>As-Isは現在の業務の姿、To-Beは改善後のあるべき姿。スライドでは現行フローと連携後フローとして比べている。</dd>
+        <dt>PoC</dt><dd>Proof of Concept(概念実証)。本格導入の前に、小さな範囲で効果や実現性を確かめること。</dd>
+        <dt>ベースライン</dt><dd>改善前の数値。PoCの前に測っておき、導入後の数値と比べて効果を示す。</dd>
+        <dt>投資回収期間</dt><dd>投資した費用を、効果(削減額)で取り戻すまでにかかる期間。</dd>
+      </dl>
+
+      <div class="keymsg"><p class="k-label">講義で伝えたい一言</p><p>Kafkaが「運ぶ」、Flinkが「流れながら計算する」、Maximoが「業務として記録する」。この役割分担を、お客様の保全実務の言葉で語れるようにする。</p></div>
+    </section>
+
+    <!-- 17 -->
+    <section class="chapter" id="ch-17" data-title="付録 ― 製造業向けユースケース(スライド v2)" data-years="Appendix ― 14枚" data-category="case">
       <p class="years">APPENDIX ― スライド</p>
       <h2>付録 ― 製造業向けユースケース(スライド v2)</h2>
       <p class="who">第12・13章を、保全実務の用語と業務フロー(As-Is → To-Be → KPI)で14枚にまとめたスライドです</p>
-      <p>話す内容の詳細(各ユースケースの説明、効果の試算式、ヒアリング項目、確認事項の根拠と出典)は、PowerPoint版のノートに入っています。スライドの画像は横長なので、スマホでは横向きにすると読みやすくなります。</p>
+      <p>スライドに出てくる用語の意味は第16章の用語・概念ミニ辞典にまとめています。話す内容の詳細(各ユースケースの説明、効果の試算式、ヒアリング項目、確認事項の根拠と出典)は、PowerPoint版のノートに入っています。スライドの画像は横長なので、スマホでは横向きにすると読みやすくなります。</p>
       <div class="slides">
         <figure><img src="slides_v2/s01.jpg" alt="スライド1" loading="lazy" width="1600" height="900"><figcaption>1 / 14</figcaption></figure>
         <figure><img src="slides_v2/s02.jpg" alt="スライド2" loading="lazy" width="1600" height="900"><figcaption>2 / 14</figcaption></figure>
